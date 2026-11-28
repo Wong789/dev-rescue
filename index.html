@@ -160,6 +160,68 @@
       font-size: 13px;
     }
 
+    /* Live Proofs Showcase */
+    .proof-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 48px;
+    }
+    @media (max-width: 720px) {
+      .proof-grid { grid-template-columns: 1fr; }
+    }
+    .proof-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .proof-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .proof-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .proof-card h3 {
+      margin: 4px 0 6px;
+      font-size: 17px;
+    }
+    .proof-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .proof-cta {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .custom-banner {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-hi);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: -28px;
+      margin-bottom: 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .custom-banner span { color: var(--muted); }
+
     /* Section Header */
     .section-title {
       font-size: 24px;
@@ -346,6 +408,50 @@
       </div>
     </section>
 
+    <section id="proofs">
+      <h2 class="section-title">Recent Live Proofs (Click to Inspect)</h2>
+      <p class="section-sub">Interactive pages &amp; production automation blueprints shipped today &mdash; click any card to test live.</p>
+
+      <div class="proof-grid">
+        <a class="proof-card" href="https://wong789.github.io/dev-rescue/n8n-blueprint.html" target="_blank" rel="noopener">
+          <div>
+            <div class="proof-tag">n8n &bull; Production JSON</div>
+            <h3>n8n Production Pipeline &amp; Dead-Letter Handler</h3>
+            <p>8-node idempotent webhook, AI JSON guard, Postgres upsert &amp; error-trigger dead-letter workflow.</p>
+          </div>
+          <div class="proof-cta">Inspect live JSON blueprint &rarr;</div>
+        </a>
+
+        <a class="proof-card" href="https://wong789.github.io/dev-rescue/cherilov-redesign.html" target="_blank" rel="noopener">
+          <div>
+            <div class="proof-tag">SaaS Hero &bull; Interactive UI</div>
+            <h3>Cherilov &mdash; PDF Menu to QR Flipbook Hero</h3>
+            <p>Interactive multi-page menu switcher and live QR preview engineered to convert above the fold in 5s.</p>
+          </div>
+          <div class="proof-cta">Open interactive concept &rarr;</div>
+        </a>
+
+        <a class="proof-card" href="https://wong789.github.io/dev-rescue/gats-redesign.html" target="_blank" rel="noopener">
+          <div>
+            <div class="proof-tag">Organization Redesign &bull; WordPress Ready</div>
+            <h3>GATS &mdash; Textile Circularity Alliance Redesign</h3>
+            <p>Filterable working groups, policy reports, and member ecosystem architecture.</p>
+          </div>
+          <div class="proof-cta">Open interactive concept &rarr;</div>
+        </a>
+
+        <a class="proof-card" href="https://wong789.github.io/dev-rescue/relationship-coach.html" target="_blank" rel="noopener">
+          <div>
+            <div class="proof-tag">Booking Funnel &bull; Mobile-First</div>
+            <h3>Grounded Love &mdash; Relationship Coaching Site</h3>
+            <p>Editorial coaching layout with service tiers, testimonials, and discovery-call booking funnel.</p>
+          </div>
+          <div class="proof-cta">Open interactive concept &rarr;</div>
+        </a>
+      </div>
+    </section>
+
+    <div id="offers"></div>
     <section id="tiers">
       <h2 class="section-title">Black Friday Weekend Fixed-Scope Menu</h2>
       <p class="section-sub">Transparent flat pricing. Zero hourly padding.</p>
@@ -405,6 +511,14 @@
           </div>
         </article>
       </div>
+
+      <div class="custom-banner">
+        <div>
+          <strong>Custom scope ($50&ndash;$200)?</strong>
+          <span>Pay exact units via Stripe ($10 / unit, adjustable quantity).</span>
+        </div>
+        <a id="pay-custom" href="https://buy.stripe.com/28E4gB6E7e54dfo0sJ5AQ00" target="_blank" rel="noopener" class="btn">Pay Custom Units ($10/unit)</a>
+      </div>
     </section>
 
     <section id="scope-builder">
@@ -462,7 +576,8 @@
       email: "c2x.jia@gmail.com",
       payLink49: "https://buy.stripe.com/4gMfZjgeH6CC1wGejz5AQ03",
       payLink79: "https://buy.stripe.com/00wfZj0fJf98fnwgrH5AQ02",
-      payLink99: "https://buy.stripe.com/14AfZj4vZ5yyb7g6R75AQ01"
+      payLink99: "https://buy.stripe.com/14AfZj4vZ5yyb7g6R75AQ01",
+      payLinkCustom: "https://buy.stripe.com/28E4gB6E7e54dfo0sJ5AQ00"
     };
 
     (function initStudio() {
@@ -489,11 +604,12 @@
       const payMap = [
         { id: "pay-49", url: CONFIG.payLink49 },
         { id: "pay-79", url: CONFIG.payLink79 },
-        { id: "pay-99", url: CONFIG.payLink99 }
+        { id: "pay-99", url: CONFIG.payLink99 },
+        { id: "pay-custom", url: CONFIG.payLinkCustom }
       ];
       payMap.forEach(({ id, url }) => {
         const el = document.getElementById(id);
-        if (url && /^https?:\/\//i.test(url)) {
+        if (url && /^https?:///i.test(url)) {
           el.href = url;
           el.target = "_blank";
           el.rel = "noopener";
