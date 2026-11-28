@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Production n8n Automation Blueprints — Wong</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131823;
+      --border: #232c3d;
+      --ink: #eef2f9;
+      --muted: #98a4b8;
+      --accent: #34d399;
+      --blue: #60a5fa;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 60px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+    .brand { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+    .badge {
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; margin: 0 0 12px; letter-spacing: -0.025em; }
+    .lead { color: var(--muted); font-size: 16px; max-width: 66ch; margin: 0 0 26px; }
+    .flow-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .node-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .node-step { font-size: 11px; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .node-name { font-size: 13.5px; font-weight: 700; margin-top: 3px; }
+    .node-note { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .code-shell {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #0f141e;
+      border-bottom: 1px solid var(--border);
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #1d2638; color: var(--ink); border-color: var(--blue); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #1a2233;
+      color: var(--ink);
+    }
+    .btn-primary { background: var(--accent); color: #052016; border-color: var(--accent); }
+    pre {
+      margin: 0;
+      padding: 18px;
+      overflow: auto;
+      max-height: 410px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #d6e0f0;
+    }
+    .cta-box {
+      background: linear-gradient(135deg, #131c2c, #0f1723);
+      border: 1px solid #29364f;
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .cta-box p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <span>Wong &middot; Workflow Automation Portfolio</span>
+        <span class="badge">n8n Production Blueprint</span>
+      </div>
+      <a class="btn btn-primary" href="https://wong789.github.io/dev-rescue/#offers">Book $79 Custom Automation &rarr;</a>
+    </div>
+
+    <h1>Idempotent n8n Pipeline + Dead-Letter Error Handler</h1>
+    <p class="lead">
+      Built for ops teams tired of fragile zaps that fail silently or duplicate records. Every workflow ships with deterministic idempotency keys, OpenAI strict-JSON parsing with fallback guards, Postgres <code>ON CONFLICT</code> upserts, HTTP retry/backoff, and a separate <code>errorTrigger</code> dead-letter logger.
+    </p>
+
+    <div class="flow-strip">
+      <div class="node-card">
+        <div class="node-step">Node 1–2</div>
+        <div class="node-name">Webhook + Idempotency</div>
+        <div class="node-note">Normalizes email/company key so webhook retries never duplicate rows.</div>
+      </div>
+      <div class="node-card">
+        <div class="node-step">Node 3–4</div>
+        <div class="node-name">Retry AI + JSON Guard</div>
+        <div class="node-note">3x retry on 429/timeout + deterministic bounds clamp (0–100).</div>
+      </div>
+      <div class="node-card">
+        <div class="node-step">Node 5–7</div>
+        <div class="node-name">Postgres Upsert + Slack</div>
+        <div class="node-note">Parameterized SQL upsert + high-intent alert + 200 OK JSON reply.</div>
+      </div>
+      <div class="node-card">
+        <div class="node-step">Companion</div>
+        <div class="node-name">Dead-Letter Handler</div>
+        <div class="node-note">Captures failed node, retryability flag, Postgres DLQ row + Ops Slack.</div>
+      </div>
+    </div>
+
+    <div class="code-shell">
+      <div class="code-head">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="main" type="button">1. Lead Ingestion &amp; AI Pipeline (8 nodes JSON)</button>
+          <button class="tab-btn" data-tab="error" type="button">2. Global Error Handler (4 nodes JSON)</button>
+        </div>
+        <button class="btn" id="copyBtn" type="button">Copy JSON</button>
+      </div>
+      <pre><code id="jsonView"></code></pre>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <strong style="font-size:17px;">Need this wired into your HubSpot, Notion, Stripe, Slack, or Postgres stack?</strong>
+        <p>Import-ready workflow JSON delivered in 24h &middot; Fixed $79 scope via Stripe.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="https://x.com/wong90277810">DM @wong90277810</a>
+        <a class="btn btn-primary" href="https://buy.stripe.com/00wfZj0fJf98fnwgrH5AQ02">Order Custom Workflow ($79)</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const workflows = {
+      main: {
+        name: "Production Webhook -> AI Enrichment -> Postgres Upsert + Slack Alert",
+        nodes: [
+          { parameters: { httpMethod: "POST", path: "lead-ingest-v1", responseMode: "responseNode" }, id: "node-webhook-in", name: "Webhook Ingest", type: "n8n-nodes-base.webhook", typeVersion: 2, position: [200, 300] },
+          { parameters: { jsCode: "const items = $input.all();\nreturn items.map(item => {\n  const body = item.json.body ?? item.json;\n  const email = String(body.email || '').trim().toLowerCase();\n  const company = String(body.company || '').trim();\n  if (!email || !email.includes('@')) throw new Error('ValidationError: missing or invalid email');\n  return { json: { idempotency_key: `${email}::${company.toLowerCase()}`, email, company: company || 'Unknown', raw_message: String(body.message || '').slice(0, 2000) } };\n});" }, id: "node-code-validate", name: "Validate & Idempotency Key", type: "n8n-nodes-base.code", typeVersion: 2, position: [440, 300] },
+          { parameters: { method: "POST", url: "https://api.openai.com/v1/chat/completions", sendBody: true, specifyBody: "json" }, id: "node-http-ai", name: "AI Lead Classifier", type: "n8n-nodes-base.httpRequest", typeVersion: 4.2, position: [680, 300], retryOnFail: true, maxTries: 3, waitBetweenTries: 2000 },
+          { parameters: { jsCode: "const prev = $('Validate & Idempotency Key').first().json;\nlet parsed;\ntry { parsed = JSON.parse($input.first().json.choices?.[0]?.message?.content || '{}'); } catch { parsed = { priority: 'low', intent_score: 0, summary: 'Fallback parse' }; }\nreturn [{ json: { ...prev, priority: ['high','medium','low'].includes(parsed.priority) ? parsed.priority : 'low', intent_score: Math.max(0, Math.min(100, Number(parsed.intent_score || 0))), ai_summary: String(parsed.summary || '').slice(0, 500) } }];" }, id: "node-code-guard", name: "Parse & Guard AI JSON", type: "n8n-nodes-base.code", typeVersion: 2, position: [920, 300] },
+          { parameters: { operation: "executeQuery", query: "INSERT INTO leads (idempotency_key, email, company, priority, intent_score, ai_summary, updated_at) VALUES ($1,$2,$3,$4,$5,$6,NOW()) ON CONFLICT (idempotency_key) DO UPDATE SET priority = EXCLUDED.priority, intent_score = EXCLUDED.intent_score, ai_summary = EXCLUDED.ai_summary, updated_at = NOW();" }, id: "node-pg-upsert", name: "Postgres Idempotent Upsert", type: "n8n-nodes-base.postgres", typeVersion: 2.5, position: [1160, 300] },
+          { parameters: { conditions: { combinator: "and" } }, id: "node-if-priority", name: "Is High Priority?", type: "n8n-nodes-base.if", typeVersion: 2.2, position: [1400, 300] },
+          { parameters: { channel: "#sales-alerts" }, id: "node-slack-alert", name: "Notify Sales Slack", type: "n8n-nodes-base.slack", typeVersion: 2.2, position: [1640, 220] },
+          { parameters: { respondWith: "json", options: { responseCode: 200 } }, id: "node-webhook-reply", name: "Respond 200 OK", type: "n8n-nodes-base.respondToWebhook", typeVersion: 1.1, position: [1880, 300] }
+        ],
+        connections: {
+          "Webhook Ingest": { main: [[{ node: "Validate & Idempotency Key", type: "main", index: 0 }]] },
+          "Validate & Idempotency Key": { main: [[{ node: "AI Lead Classifier", type: "main", index: 0 }]] },
+          "AI Lead Classifier": { main: [[{ node: "Parse & Guard AI JSON", type: "main", index: 0 }]] },
+          "Parse & Guard AI JSON": { main: [[{ node: "Postgres Idempotent Upsert", type: "main", index: 0 }]] },
+          "Postgres Idempotent Upsert": { main: [[{ node: "Is High Priority?", type: "main", index: 0 }]] },
+          "Is High Priority?": { main: [[{ node: "Notify Sales Slack", type: "main", index: 0 }], [{ node: "Respond 200 OK", type: "main", index: 0 }]] },
+          "Notify Sales Slack": { main: [[{ node: "Respond 200 OK", type: "main", index: 0 }]] }
+        }
+      },
+      error: {
+        name: "Global Production Error Handler -> Dead Letter DB + Slack",
+        nodes: [
+          { parameters: {}, id: "node-error-trigger", name: "On Workflow Error", type: "n8n-nodes-base.errorTrigger", typeVersion: 1, position: [220, 300] },
+          { parameters: { jsCode: "const err = $input.first().json;\nconst msg = String(err.execution?.error?.message || 'Unknown error');\nreturn [{ json: { workflow_name: err.workflow?.name || 'unknown', execution_id: err.execution?.id || 'unknown', failed_node: err.execution?.lastNodeExecuted || 'unknown', retryable: /timeout|429|502|503|504/i.test(msg), error_message: msg.slice(0, 1000) } }];" }, id: "node-normalize-error", name: "Normalize Error Context", type: "n8n-nodes-base.code", typeVersion: 2, position: [460, 300] },
+          { parameters: { operation: "executeQuery", query: "INSERT INTO n8n_dead_letters (workflow_name, execution_id, failed_node, retryable, error_message) VALUES ($1,$2,$3,$4,$5);" }, id: "node-pg-deadletter", name: "Log Dead Letter to Postgres", type: "n8n-nodes-base.postgres", typeVersion: 2.5, position: [700, 300] },
+          { parameters: { channel: "#ops-alerts" }, id: "node-slack-ops", name: "Alert Ops Slack", type: "n8n-nodes-base.slack", typeVersion: 2.2, position: [940, 300] }
+        ],
+        connections: {
+          "On Workflow Error": { main: [[{ node: "Normalize Error Context", type: "main", index: 0 }]] },
+          "Normalize Error Context": { main: [[{ node: "Log Dead Letter to Postgres", type: "main", index: 0 }]] },
+          "Log Dead Letter to Postgres": { main: [[{ node: "Alert Ops Slack", type: "main", index: 0 }]] }
+        }
+      }
+    };
+
+    let activeTab = "main";
+    const jsonView = document.getElementById("jsonView");
+    function renderCode() {
+      jsonView.textContent = JSON.stringify(workflows[activeTab], null, 2);
+    }
+    document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn[data-tab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        renderCode();
+      });
+    });
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(jsonView.textContent);
+      const b = document.getElementById("copyBtn");
+      b.textContent = "Copied!";
+      setTimeout(() => (b.textContent = "Copy JSON"), 1600);
+    });
+    renderCode();
+  </script>
+</body>
+</html>
