@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>24-Hour Dev Rescue & Ship Studio — Black Friday Weekend Fast-Track</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --bg-elev: #111520;
+      --bg-card: #151a28;
+      --border: #252c40;
+      --border-hi: #3c486b;
+      --text: #eef2ff;
+      --muted: #98a2b8;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(1100px 540px at 50% -120px, rgba(56, 189, 248, 0.16), transparent 70%), var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 12px var(--accent-2);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 48px 0 36px;
+      max-width: 780px;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--warn);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin: 0 0 18px;
+    }
+    .hero p {
+      font-size: 18px;
+      color: var(--muted);
+      margin: 0 0 26px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-hi);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    /* Proof Strip */
+    .strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 12px 0 44px;
+    }
+    .strip-item {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 14px;
+    }
+    .strip-item strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .strip-item span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Section Header */
+    .section-title {
+      font-size: 24px;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+    .section-sub {
+      color: var(--muted);
+      margin: 0 0 22px;
+      font-size: 15px;
+    }
+
+    /* Tiers */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 52px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .card.featured {
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2), 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .tier-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .price {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 8px 0 6px;
+    }
+    .price small {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 19px;
+    }
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .card li { margin-bottom: 8px; }
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Scope Builder */
+    .builder {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+    }
+    @media (max-width: 820px) {
+      .builder { grid-template-columns: 1fr; }
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    .preview-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+      min-height: 210px;
+    }
+    .builder-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .status-msg {
+      font-size: 13px;
+      color: var(--accent-2);
+      min-height: 20px;
+      margin-top: 8px;
+    }
+
+    footer {
+      margin-top: 52px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>24h Dev Rescue &amp; Ship Studio</span>
+      </div>
+      <div class="pill">BLACK FRIDAY WEEKEND &bull; 3 SLOTS OPEN</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Working Proof Before You Pay &bull; Fixed-Price Sprint</div>
+      <h1>Broken build, missing scraper, or need a landing page live in 24 hours?</h1>
+      <p>
+        Skip bloated agency retainers and silent freelancers. Send your repo, bug, or brief &mdash;
+        get a working proof or live preview first, then pay a flat fixed rate and ship today.
+      </p>
+      <div class="hero-actions">
+        <a href="#scope-builder" class="btn btn-primary">Start a 24h Fix / Build</a>
+        <a href="#tiers" class="btn">See Fixed Prices ($49&ndash;$99)</a>
+        <a id="hero-x-link" href="#" target="_blank" rel="noopener" class="btn">DM on X</a>
+      </div>
+    </section>
+
+    <section class="strip">
+      <div class="strip-item">
+        <strong>1. Working Demo First</strong>
+        <span>For small bugs &amp; scripts, see proof it runs before full payment.</span>
+      </div>
+      <div class="strip-item">
+        <strong>2. &lt;24h Turnaround</strong>
+        <span>Scoped strictly for same-day or overnight delivery.</span>
+      </div>
+      <div class="strip-item">
+        <strong>3. Clean Handoff</strong>
+        <span>Source code, PR, or live URL + simple README to run it yourself.</span>
+      </div>
+      <div class="strip-item">
+        <strong>4. 100% Refund Rule</strong>
+        <span>If the agreed fix or deliverable doesn't work, you don't pay.</span>
+      </div>
+    </section>
+
+    <section id="tiers">
+      <h2 class="section-title">Black Friday Weekend Fixed-Scope Menu</h2>
+      <p class="section-sub">Transparent flat pricing. Zero hourly padding.</p>
+
+      <div class="grid-3">
+        <article class="card">
+          <div>
+            <div class="tier-tag">Tier 01 &bull; Rescue</div>
+            <div class="price">$49 <small>flat</small></div>
+            <h3>Emergency Bug / Deploy Rescue</h3>
+            <ul>
+              <li>Next.js, React, TypeScript, Python, Flask/FastAPI bugs</li>
+              <li>Vercel, Docker, GitHub Actions, or build/CORS failures</li>
+              <li>Stripe / webhook / API integration debugging</li>
+              <li>Delivered as a clean PR or patch in &lt;24h</li>
+            </ul>
+          </div>
+          <div class="card-actions">
+            <a id="pay-49" href="#scope-builder" class="btn btn-primary" data-tier="$49 Bug Rescue">Book $49 Rescue</a>
+            <button class="btn pick-tier" type="button" data-tier="$49 - Emergency Bug / Deploy Rescue">Select in Scope Builder</button>
+          </div>
+        </article>
+
+        <article class="card featured">
+          <div>
+            <div class="tier-tag">Tier 02 &bull; Most Popular</div>
+            <div class="price">$79 <small>flat</small></div>
+            <h3>Custom Scraper / Automation Script</h3>
+            <ul>
+              <li>Python / Playwright / Node scraper to CSV, Excel, or JSON</li>
+              <li>Data cleaning, deduping, &amp; spreadsheet automation</li>
+              <li>n8n / Make / Webhook / Slack / Telegram bot glue</li>
+              <li>Single-purpose Chrome Extension MVP</li>
+            </ul>
+          </div>
+          <div class="card-actions">
+            <a id="pay-79" href="#scope-builder" class="btn btn-primary" data-tier="$79 Scraper / Script">Book $79 Script</a>
+            <button class="btn pick-tier" type="button" data-tier="$79 - Custom Scraper / Automation Script">Select in Scope Builder</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div>
+            <div class="tier-tag">Tier 03 &bull; Launch</div>
+            <div class="price">$99 <small>flat</small></div>
+            <h3>High-Converting Landing Page / Micro-MVP</h3>
+            <ul>
+              <li>Responsive SaaS, waitlist, or Black Friday promo page</li>
+              <li>Figma / screenshot / rough copy turned into clean code</li>
+              <li>Contact form, checkout links, SEO &amp; fast mobile layout</li>
+              <li>Deployed live to GitHub Pages, Vercel, or Netlify in 24h</li>
+            </ul>
+          </div>
+          <div class="card-actions">
+            <a id="pay-99" href="#scope-builder" class="btn btn-primary" data-tier="$99 Landing Page / MVP">Book $99 Launch</a>
+            <button class="btn pick-tier" type="button" data-tier="$99 - High-Converting Landing Page / Micro-MVP">Select in Scope Builder</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="scope-builder">
+      <h2 class="section-title">Instant Scope Builder</h2>
+      <p class="section-sub">Takes 30 seconds. Generates a crisp brief you can copy or send directly via X DM or email.</p>
+
+      <div class="builder">
+        <div>
+          <div class="field">
+            <label for="tier-select">Package</label>
+            <select id="tier-select">
+              <option value="$49 - Emergency Bug / Deploy Rescue">$49 — Emergency Bug / Deploy Rescue</option>
+              <option value="$79 - Custom Scraper / Automation Script" selected>$79 — Custom Scraper / Automation Script</option>
+              <option value="$99 - High-Converting Landing Page / Micro-MVP">$99 — High-Converting Landing Page / Micro-MVP</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="stack-input">Tech Stack / Platform</label>
+            <input id="stack-input" type="text" placeholder="e.g. Next.js + Vercel, Python + CSV, Stripe webhook, Figma..." />
+          </div>
+          <div class="field">
+            <label for="goal-input">What needs to be fixed or built?</label>
+            <textarea id="goal-input" placeholder="Describe the exact error, target URLs/columns, or landing page sections + deadline..."></textarea>
+          </div>
+          <div class="field">
+            <label for="contact-input">Your Handle or Email (so I can send the proof)</label>
+            <input id="contact-input" type="text" placeholder="e.g. @founder / you@company.com" />
+          </div>
+        </div>
+
+        <div>
+          <label>Ready-to-Send Brief</label>
+          <div id="brief-preview" class="preview-box"></div>
+          <div class="builder-buttons">
+            <button id="copy-brief-btn" type="button" class="btn btn-primary">Copy Brief</button>
+            <a id="dm-brief-btn" href="#" target="_blank" rel="noopener" class="btn">Open X DM</a>
+            <a id="email-brief-btn" href="#" class="btn">Send Email</a>
+          </div>
+          <div id="status-msg" class="status-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span id="footer-identity">24h Dev Rescue &amp; Ship Studio &middot; Wang Yijia</span>
+      <span>GitHub: <a id="footer-github" href="#" target="_blank" rel="noopener">configure CONFIG.githubUser</a></span>
+    </footer>
+  </div>
+
+  <script>
+    // Update these placeholders once you have your handles and payment links ready.
+    const CONFIG = {
+      xHandle: "wangyij59997850",
+      githubUser: "Wong789",
+      email: "c2x.jia@gmail.com",
+      payLink49: "", // e.g. "https://buy.stripe.com/..." or "https://paypal.me/..."
+      payLink79: "",
+      payLink99: ""
+    };
+
+    (function initStudio() {
+      const cleanX = CONFIG.xHandle.replace(/^@/, "");
+      const hasRealX = cleanX && cleanX !== "YOUR_X_HANDLE";
+      const hasRealEmail = CONFIG.email && CONFIG.email !== "your-email@example.com";
+      const hasRealGh = CONFIG.githubUser && CONFIG.githubUser !== "YOUR_GITHUB_USERNAME";
+
+      const heroX = document.getElementById("hero-x-link");
+      if (hasRealX) {
+        heroX.href = "https://x.com/" + encodeURIComponent(cleanX);
+        heroX.textContent = "DM @" + cleanX + " on X";
+      } else {
+        heroX.href = "#scope-builder";
+        heroX.removeAttribute("target");
+      }
+
+      const footerGh = document.getElementById("footer-github");
+      if (hasRealGh) {
+        footerGh.href = "https://github.com/" + encodeURIComponent(CONFIG.githubUser);
+        footerGh.textContent = "@" + CONFIG.githubUser;
+      }
+
+      const payMap = [
+        { id: "pay-49", url: CONFIG.payLink49 },
+        { id: "pay-79", url: CONFIG.payLink79 },
+        { id: "pay-99", url: CONFIG.payLink99 }
+      ];
+      payMap.forEach(({ id, url }) => {
+        const el = document.getElementById(id);
+        if (url && /^https?:\/\//i.test(url)) {
+          el.href = url;
+          el.target = "_blank";
+          el.rel = "noopener";
+        }
+      });
+
+      const tierSelect = document.getElementById("tier-select");
+      const stackInput = document.getElementById("stack-input");
+      const goalInput = document.getElementById("goal-input");
+      const contactInput = document.getElementById("contact-input");
+      const preview = document.getElementById("brief-preview");
+      const copyBtn = document.getElementById("copy-brief-btn");
+      const dmBtn = document.getElementById("dm-brief-btn");
+      const emailBtn = document.getElementById("email-brief-btn");
+      const statusMsg = document.getElementById("status-msg");
+
+      function buildBriefText() {
+        const tier = tierSelect.value;
+        const stack = stackInput.value.trim() || "[specify stack/platform]";
+        const goal = goalInput.value.trim() || "[describe bug, scraper target, or page goal]";
+        const contact = contactInput.value.trim() || "[your handle/email]";
+        return [
+          "24h Studio Request",
+          "Package: " + tier,
+          "Stack: " + stack,
+          "Goal: " + goal,
+          "Reply to: " + contact
+        ].join("\n");
+      }
+
+      function syncPreview() {
+        const text = buildBriefText();
+        preview.textContent = text;
+        if (hasRealX) {
+          dmBtn.href = "https://x.com/intent/tweet?text=" + encodeURIComponent("@" + cleanX + " " + text.replace(/\n/g, " | "));
+        } else {
+          dmBtn.href = "https://x.com/home";
+        }
+        if (hasRealEmail) {
+          emailBtn.href = "mailto:" + encodeURIComponent(CONFIG.email) +
+            "?subject=" + encodeURIComponent("24h Studio: " + tierSelect.value) +
+            "&body=" + encodeURIComponent(text);
+        } else {
+          emailBtn.href = "#scope-builder";
+          emailBtn.removeAttribute("target");
+        }
+      }
+
+      document.querySelectorAll(".pick-tier").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tierSelect.value = btn.getAttribute("data-tier");
+          syncPreview();
+          document.getElementById("scope-builder").scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      [tierSelect, stackInput, goalInput, contactInput].forEach((el) => {
+        el.addEventListener("input", syncPreview);
+        el.addEventListener("change", syncPreview);
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        const text = buildBriefText();
+        try {
+          await navigator.clipboard.writeText(text);
+          statusMsg.textContent = "Copied brief to clipboard.";
+        } catch (err) {
+          statusMsg.textContent = "Copy manually from the preview box.";
+        }
+      });
+
+      syncPreview();
+    })();
+  </script>
+</body>
+</html>
