@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GTA 6 Streamer OBS Overlay &amp; Progress HUD — Free Browser Source</title>
+  <style>
+    :root {
+      --bg: #080910;
+      --panel: #11131f;
+      --border: #25293e;
+      --ink: #f4f6ff;
+      --muted: #98a1bd;
+      --p1: #ff3cac;
+      --p2: #2bd2ff;
+      --p3: #ff9a3c;
+      --hud-bg: rgba(11, 13, 24, 0.86);
+      --hud-border: rgba(255, 60, 172, 0.45);
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: radial-gradient(900px 420px at 50% -100px, rgba(255, 60, 172, 0.18), transparent 70%), var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    body.obs-mode {
+      background: transparent !important;
+      overflow: hidden;
+      padding: 12px;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Theme variables */
+    [data-theme="vice"] {
+      --p1: #ff3cac;
+      --p2: #2bd2ff;
+      --hud-bg: rgba(13, 12, 27, 0.88);
+      --hud-border: rgba(255, 60, 172, 0.52);
+    }
+    [data-theme="leonida"] {
+      --p1: #ff7b3b;
+      --p2: #ffd166;
+      --hud-bg: rgba(26, 15, 16, 0.88);
+      --hud-border: rgba(255, 123, 59, 0.55);
+    }
+    [data-theme="stealth"] {
+      --p1: #34d399;
+      --p2: #94a3b8;
+      --hud-bg: rgba(15, 20, 28, 0.9);
+      --hud-border: rgba(52, 211, 153, 0.45);
+    }
+
+    /* OBS HUD Component */
+    .hud-bar {
+      width: 100%;
+      max-width: 680px;
+      background: var(--hud-bg);
+      border: 1.5px solid var(--hud-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 24px color-mix(in srgb, var(--p1) 22%, transparent);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .hud-bar.wasted-flash {
+      box-shadow: 0 0 0 2px #ef4444, 0 0 32px rgba(239, 68, 68, 0.65);
+      transform: scale(1.01);
+    }
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .hud-identity {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff3b5c;
+      box-shadow: 0 0 10px #ff3b5c;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .hud-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .hud-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      font-weight: 700;
+      color: var(--p2);
+    }
+    .hud-timer {
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #eef2ff;
+      font-weight: 700;
+    }
+    .hud-main {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+    @media (max-width: 520px) {
+      .hud-main { grid-template-columns: 1fr; }
+    }
+    .goal-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .goal-text {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 2px 0 8px;
+      color: #ffffff;
+    }
+    .progress-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 42%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--p1), var(--p2));
+      transition: width 0.25s ease;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 5px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .wasted-box {
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 8px 14px;
+      text-align: center;
+      min-width: 96px;
+    }
+    .wasted-k {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #fca5a5;
+      font-weight: 800;
+    }
+    .wasted-v {
+      font-family: var(--mono);
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+
+    /* Configurator Layout */
+    .studio-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    .obs-mode .studio-wrap { display: none; }
+    .obs-only-root { display: none; }
+    .obs-mode .obs-only-root { display: block; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 26px;
+      font-size: 14px;
+    }
+    .brand { font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .badge-top {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(43, 210, 255, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(43, 210, 255, 0.35);
+    }
+    h1 {
+      font-size: clamp(28px, 4.2vw, 42px);
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      margin: 0 0 10px;
+    }
+    .sub { color: var(--muted); font-size: 16px; max-width: 66ch; margin: 0 0 24px; }
+
+    .stage-box {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 24px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+      background: linear-gradient(135deg, #1b1128 0%, #0d1c2e 55%, #161822 100%);
+    }
+    .stage-box.chroma { background: #00b140; }
+    .stage-box.dark { background: #07080d; }
+    .stage-controls {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 17px; }
+    .field { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0a0c14;
+      color: var(--ink);
+      font-size: 13.5px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #191e30;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: #49567d; }
+    .btn-hot {
+      background: linear-gradient(135deg, #ff3cac, #2b86c5);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .url-box {
+      background: #090b12;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      word-break: break-all;
+      color: #93c5fd;
+      margin: 10px 0;
+    }
+
+    .offer-box {
+      background: linear-gradient(135deg, rgba(255, 60, 172, 0.12), rgba(43, 210, 255, 0.08));
+      border: 1px solid rgba(255, 60, 172, 0.42);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .offer-box p { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 60ch; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: var(--ink); font-weight: 600; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <!-- Clean OBS Browser Source Root (?obs=1) -->
+  <div class="obs-only-root" id="obsRoot"></div>
+
+  <!-- Interactive Streamer Studio Configurator -->
+  <div class="studio-wrap">
+    <div class="topbar">
+      <div class="brand">
+        <span>GTA 6 OBS Streamer HUD</span>
+        <span class="badge-top">Free Browser Source</span>
+      </div>
+      <a class="btn" href="https://wong789.github.io/dev-rescue/">24h Dev Rescue Studio &rarr;</a>
+    </div>
+
+    <h1>Vice City OBS Progress Bar &amp; Wasted Counter for GTA 6 Streams</h1>
+    <p class="sub">
+      Zero account login or paywall. Configure your handle, 100% completion tracker, spoiler-free badge, and death counter below, then paste one URL into OBS Studio &rarr; Browser Source (`680 x 145`).
+    </p>
+
+    <div class="stage-box" id="stageBox">
+      <div class="stage-controls">
+        <span style="color:#d8e2ff;font-weight:700;">Live OBS Overlay Preview</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn" type="button" data-bg="vice">Leonida Backdrop</button>
+          <button class="btn" type="button" data-bg="dark">Dark Studio</button>
+          <button class="btn" type="button" data-bg="chroma">Chroma Green</button>
+        </div>
+      </div>
+      <div id="studioHudMount" style="width:100%;display:flex;justify-content:center;"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>1. Customize Stream HUD</h2>
+        <div class="field">
+          <label for="inTheme">Theme Preset</label>
+          <select id="inTheme">
+            <option value="vice">Vice City Neon (Pink / Cyan)</option>
+            <option value="leonida">Leonida Sunset (Amber / Coral)</option>
+            <option value="stealth">Stealth Tactical (Dark Glass)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inHandle">Channel / Streamer Handle</label>
+          <input id="inHandle" type="text" value="TWITCH.TV/LEONIDA_RUN" />
+        </div>
+        <div class="field">
+          <label for="inGoal">Current Mission / Challenge Goal</label>
+          <input id="inGoal" type="text" value="100% Completion + Zero Story Spoilers" />
+        </div>
+        <div class="field">
+          <label for="inBadge">Viewer Notice Badge</label>
+          <select id="inBadge">
+            <option value="NO SPOILERS">NO SPOILERS</option>
+            <option value="NO BACKSEATING">NO BACKSEATING</option>
+            <option value="100% GRIND">100% GRIND</option>
+            <option value="PS5 PRO LIVE">PS5 PRO LIVE</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Live Counters &amp; OBS Browser Source URL</h2>
+        <label>Completion Progress (<span id="lblPct">42</span>%)</label>
+        <div class="btn-row" style="margin-bottom:12px;">
+          <button class="btn" type="button" id="pctMinus">-1%</button>
+          <button class="btn" type="button" id="pctPlus1">+1%</button>
+          <button class="btn" type="button" id="pctPlus5">+5%</button>
+        </div>
+
+        <label>Wasted / Deaths (<span id="lblDeaths">7</span>)</label>
+        <div class="btn-row" style="margin-bottom:12px;">
+          <button class="btn" type="button" id="deathMinus">-1</button>
+          <button class="btn btn-hot" type="button" id="deathPlus">+1 WASTED</button>
+        </div>
+
+        <label>Session Stopwatch</label>
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button class="btn" type="button" id="timerToggle">Start Timer</button>
+          <button class="btn" type="button" id="timerReset">Reset 00:00</button>
+        </div>
+
+        <label>Paste into OBS Studio (Browser Source &rarr; 680x145)</label>
+        <div class="url-box" id="obsUrlOut"></div>
+        <div class="btn-row">
+          <button class="btn btn-hot" type="button" id="copyObsBtn">Copy OBS Browser Source URL</button>
+          <a class="btn" id="openObsTabBtn" href="?obs=1" target="_blank" rel="noopener">Test Clean OBS Mode &rarr;</a>
+        </div>
+        <div id="copyNote" style="font-size:12px;color:#34d399;min-height:18px;margin-top:6px;"></div>
+      </div>
+    </div>
+
+    <div class="offer-box">
+      <div>
+        <strong style="font-size:18px;">Want a Custom Branded GTA 6 Stream Pack in 24h? ($49 Flat)</strong>
+        <p>
+          Get this widget tailored with your Twitch/YouTube logo, animated Wasted/sub milestone alerts, Twitch chat command sync (<code>!progress</code> / <code>!deaths</code>), and a phone remote deck for PS5/Xbox couch play.
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn btn-hot" href="https://buy.stripe.com/4gMfZjgeH6CC1wGejz5AQ03" target="_blank" rel="noopener">Order Custom Pack ($49)</a>
+        <a class="btn" href="https://buy.stripe.com/28E4gB6E7e54dfo0sJ5AQ00" target="_blank" rel="noopener">Custom Tip / Add-On ($10/unit)</a>
+      </div>
+    </div>
+
+    <footer>
+      <span>Built by <strong>Wong</strong> &middot; <a href="https://wong789.github.io/dev-rescue/">24h Dev Rescue &amp; Ship Studio</a></span>
+      <span>DM <a href="https://x.com/wong90277810" target="_blank" rel="noopener">@wong90277810</a> on X for custom streamer tools</span>
+    </footer>
+  </div>
+
+  <script>
+    (function initOverlay() {
+      const qs = new URLSearchParams(window.location.search);
+      const isObs = qs.get("obs") === "1";
+
+      const state = {
+        theme: qs.get("theme") || "vice",
+        handle: qs.get("handle") || "TWITCH.TV/LEONIDA_RUN",
+        goal: qs.get("goal") || "100% Completion + Zero Story Spoilers",
+        badge: qs.get("badge") || "NO SPOILERS",
+        pct: Math.max(0, Math.min(100, Number(qs.get("pct") || 42))),
+        deaths: Math.max(0, Number(qs.get("deaths") || 7)),
+        seconds: 0,
+        running: false
+      };
+
+      const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("gta6_obs_hud") : null;
+
+      function fmtTime(sec) {
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        const pad = (n) => String(n).padStart(2, "0");
+        return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+      }
+
+      function hudMarkup() {
+        return `
+          <div class="hud-bar" id="activeHud" data-theme="${escapeHtml(state.theme)}">
+            <div class="hud-top">
+              <div class="hud-identity">
+                <span class="live-dot"></span>
+                <span>${escapeHtml(state.handle)}</span>
+              </div>
+              <div class="hud-badges">
+                <span class="hud-pill">${escapeHtml(state.badge)}</span>
+                <span class="hud-timer" id="hudTimerText">${fmtTime(state.seconds)}</span>
+              </div>
+            </div>
+            <div class="hud-main">
+              <div>
+                <div class="goal-label">CURRENT OBJECTIVE</div>
+                <div class="goal-text">${escapeHtml(state.goal)}</div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${state.pct}%"></div>
+                </div>
+                <div class="progress-meta">
+                  <span>100% COMPLETION</span>
+                  <strong>${state.pct}%</strong>
+                </div>
+              </div>
+              <div class="wasted-box">
+                <div class="wasted-k">WASTED</div>
+                <div class="wasted-v">${state.deaths}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function buildObsUrl() {
+        const base = window.location.origin + window.location.pathname;
+        const p = new URLSearchParams({
+          obs: "1",
+          theme: state.theme,
+          handle: state.handle,
+          pct: String(state.pct),
+          deaths: String(state.deaths),
+          goal: state.goal,
+          badge: state.badge
+        });
+        return base + "?" + p.toString();
+      }
+
+      function render(flashWasted) {
+        if (isObs) {
+          document.body.classList.add("obs-mode");
+          document.getElementById("obsRoot").innerHTML = hudMarkup();
+        } else {
+          document.getElementById("studioHudMount").innerHTML = hudMarkup();
+          document.getElementById("lblPct").textContent = String(state.pct);
+          document.getElementById("lblDeaths").textContent = String(state.deaths);
+          const url = buildObsUrl();
+          document.getElementById("obsUrlOut").textContent = url;
+          document.getElementById("openObsTabBtn").href = url;
+        }
+        if (flashWasted) {
+          const el = document.getElementById("activeHud");
+          if (el) {
+            el.classList.add("wasted-flash");
+            setTimeout(() => el.classList.remove("wasted-flash"), 450);
+          }
+        }
+      }
+
+      function broadcastState(flashWasted) {
+        if (bc) {
+          bc.postMessage({ ...state, flashWasted: Boolean(flashWasted) });
+        }
+      }
+
+      if (bc && isObs) {
+        bc.onmessage = (ev) => {
+          Object.assign(state, ev.data);
+          render(ev.data.flashWasted);
+        };
+      }
+
+      setInterval(() => {
+        if (state.running || isObs) {
+          state.seconds += 1;
+          const t = document.getElementById("hudTimerText");
+          if (t) t.textContent = fmtTime(state.seconds);
+        }
+      }, 1000);
+
+      if (!isObs) {
+        const inTheme = document.getElementById("inTheme");
+        const inHandle = document.getElementById("inHandle");
+        const inGoal = document.getElementById("inGoal");
+        const inBadge = document.getElementById("inBadge");
+
+        [inTheme, inHandle, inGoal, inBadge].forEach((el) => {
+          el.addEventListener("input", () => {
+            state.theme = inTheme.value;
+            state.handle = inHandle.value.trim() || "GTA6_LIVE";
+            state.goal = inGoal.value.trim() || "Story + 100% Run";
+            state.badge = inBadge.value;
+            render(false);
+            broadcastState(false);
+          });
+          el.addEventListener("change", () => {
+            state.theme = inTheme.value;
+            state.badge = inBadge.value;
+            render(false);
+            broadcastState(false);
+          });
+        });
+
+        document.getElementById("pctMinus").onclick = () => { state.pct = Math.max(0, state.pct - 1); render(false); broadcastState(false); };
+        document.getElementById("pctPlus1").onclick = () => { state.pct = Math.min(100, state.pct + 1); render(false); broadcastState(false); };
+        document.getElementById("pctPlus5").onclick = () => { state.pct = Math.min(100, state.pct + 5); render(false); broadcastState(false); };
+        document.getElementById("deathMinus").onclick = () => { state.deaths = Math.max(0, state.deaths - 1); render(false); broadcastState(false); };
+        document.getElementById("deathPlus").onclick = () => { state.deaths += 1; render(true); broadcastState(true); };
+
+        const timerBtn = document.getElementById("timerToggle");
+        timerBtn.onclick = () => {
+          state.running = !state.running;
+          timerBtn.textContent = state.running ? "Pause Timer" : "Start Timer";
+          broadcastState(false);
+        };
+        document.getElementById("timerReset").onclick = () => {
+          state.seconds = 0;
+          render(false);
+          broadcastState(false);
+        };
+
+        document.querySelectorAll("[data-bg]").forEach((btn) => {
+          btn.onclick = () => {
+            const box = document.getElementById("stageBox");
+            box.classList.remove("chroma", "dark");
+            if (btn.dataset.bg === "chroma") box.classList.add("chroma");
+            if (btn.dataset.bg === "dark") box.classList.add("dark");
+          };
+        });
+
+        document.getElementById("copyObsBtn").onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(buildObsUrl());
+            document.getElementById("copyNote").textContent = "Copied OBS Browser Source URL to clipboard!";
+          } catch (e) {
+            document.getElementById("copyNote").textContent = "Copy the URL manually from the box above.";
+          }
+        };
+      }
+
+      render(false);
+    })();
+  </script>
+</body>
+            </html>
